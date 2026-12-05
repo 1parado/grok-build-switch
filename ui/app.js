@@ -1019,10 +1019,21 @@ async function saveConfigEditor(button) {
 }
 
 let previewTimer = null;
+let previewRequest = null;
+
+function cancelProviderPreview() {
+  clearTimeout(previewTimer);
+  previewRequest?.abort();
+  previewRequest = null;
+}
+
 async function refreshProviderConfigPreview() {
   const status = $("providerConfigPreviewStatus");
   const area = $("providerConfigPreview");
-  if (!area) return;
+  if (!area || state.view !== "edit" || !$("configPreviewBlock")?.open) return;
+  cancelProviderPreview();
+  const request = new AbortController();
+  previewRequest = request;
   try {
     const profile = readForm();
     if (!profile.base_url && !profile.name) {
@@ -1034,7 +1045,9 @@ async function refreshProviderConfigPreview() {
     const data = await api("/api/config/preview", {
       method: "POST",
       body: JSON.stringify(profile),
+      signal: request.signal,
     });
+    if (previewRequest !== request) return;
     const full = $("previewFullConfig")?.checked;
     area.value = full ? (data.full || "") : (data.snippet || "");
     if (status) {
@@ -1043,12 +1056,14 @@ async function refreshProviderConfigPreview() {
         : "仅显示此供应商会覆盖的段落";
     }
   } catch (err) {
-    if (status) status.textContent = err.message || String(err);
+    if (previewRequest === request && status) status.textContent = err.message || String(err);
+  } finally {
+    if (previewRequest === request) previewRequest = null;
   }
 }
 
 function scheduleProviderPreview() {
-  clearTimeout(previewTimer);
+  cancelProviderPreview();
   previewTimer = setTimeout(() => {
     if (state.view === "edit" && $("configPreviewBlock")?.open) {
       refreshProviderConfigPreview();
@@ -1057,6 +1072,7 @@ function scheduleProviderPreview() {
 }
 
 function showView(name) {
+  if (name !== "edit") cancelProviderPreview();
   state.view = name;
   document.body.classList.toggle("chatMode", name === "chat");
   const home = $("viewHome");
@@ -7523,8 +7539,11 @@ if ($("previewFullConfig")) {
 if ($("configPreviewBlock")) {
   $("configPreviewBlock").addEventListener("toggle", () => {
     if ($("configPreviewBlock").open) refreshProviderConfigPreview();
+    else cancelProviderPreview();
   });
 }
+$("modelsBody")?.addEventListener("input", scheduleProviderPreview);
+$("modelsBody")?.addEventListener("change", scheduleProviderPreview);
 ["name", "baseUrl", "profileApiKey", "defaultModel", "webSearchModel", "subagentsExploreModel", "subagentsPlanModel", "upstreamFormat"].forEach((id) => {
   const el = $(id);
   if (!el) return;

@@ -6502,3 +6502,58 @@ body.resizingChatPanels * {
   .agentThought[open] > pre,
   .promptQueueItem { animation: none; }
 }
+
+.conversationTopbar .conversationSignals,
+.conversationTopbar .conversationIdentity {
+  min-width: 0;
+}
+
+.chatFindBtn:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+@media (max-width: 560px) {
+  .conversationTopbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
+    padding-block: 8px;
+  }
+
+  .conversationTopbar .conversationSignals {
+    grid-column: 1 / -1;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .conversationSignals .nativeIconBtn {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .conversationSignals .openLocationSplit {
+    margin-inline-end: auto;
+  }
+
+  .composerDockShell .composerFooterLeft {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .composerFooterRow {
+    align-items: flex-end;
+  }
+
+  .chatComposer {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chatMessage.nodeFlash,
+  .chatMessage.nodeFlash .chatMessageText {
+    animation: none;
+  }
+}

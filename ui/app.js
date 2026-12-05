@@ -6628,21 +6628,43 @@ async function loadGrokPool() {
 }
 
 async function copyText(value, successMessage) {
-  if (!value) throw new Error("没有可复制的内容");
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(value);
-  } else {
-    const area = document.createElement("textarea");
-    area.value = value;
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    const copied = document.execCommand("copy");
-    area.remove();
-    if (!copied) throw new Error("复制失败");
+  if (!value) {
+    toast("没有可复制的内容", "error");
+    return false;
   }
-  toast(successMessage, "success");
+  try {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch {
+        copyUsingSelection(value);
+      }
+    } else {
+      copyUsingSelection(value);
+    }
+  } catch {
+    toast("复制失败", "error");
+    return false;
+  }
+  if (successMessage) toast(successMessage, "success");
+  return true;
+}
+
+function copyUsingSelection(value) {
+  const previous = document.activeElement;
+  const area = document.createElement("textarea");
+  area.value = value;
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  area.readOnly = true;
+  (previous?.closest("dialog[open]") || document.body).appendChild(area);
+  try {
+    area.select();
+    if (!document.execCommand("copy")) throw new Error("复制失败");
+  } finally {
+    area.remove();
+    previous?.focus({ preventScroll: true });
+  }
 }
 
 function openEdit(profile) {

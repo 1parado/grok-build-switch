@@ -5603,7 +5603,20 @@ function filteredProfiles() {
 	const q = (state.search || "").trim().toLowerCase();
 	const cards = providerCards();
 	if (!q) return cards;
-	return cards.filter((p) => (p.name || "").toLowerCase().includes(q));
+	const terms = q.split(/\s+/);
+	return cards.filter((profile) => {
+		const fields = [
+			profile.name,
+			profile.default_model,
+			formatUpstream(profile.upstream_format),
+			...(profile.models || []).flatMap((model) => [model.model, model.display_name, model.name]),
+		];
+		try {
+			fields.push(new URL(profile.kind === "official" ? "https://grok.com" : profile.base_url).hostname);
+		} catch {}
+		const searchable = fields.filter(Boolean).join(" ").toLowerCase();
+		return terms.every((term) => searchable.includes(term));
+	});
 }
 
 function applyLayoutUI() {

@@ -1094,19 +1094,25 @@ function showView(name) {
     imagine.hidden = name !== "imagine";
     imagine.style.display = name === "imagine" ? "" : "none";
   }
-  if ($("navHomeBtn")) $("navHomeBtn").hidden = name === "home";
-  document.querySelectorAll("[data-home-only]").forEach((el) => {
-    el.hidden = name !== "home";
-  });
-  // 顶栏导航激活态：7 个同级按钮此前永远长一个样，无当前视图指示。
-  const NAV_ACTIVE = { skills: "navSkillsBtn", accounts: "navAccountsBtn", imagine: "navImagineBtn", settings: "navSettingsBtn" };
-  document.querySelectorAll(".headerRight .btn[data-nav]").forEach((btn) => {
-    btn.classList.toggle("current", btn.id === NAV_ACTIVE[name]);
+  const activeNav = {
+    home: "navHomeBtn",
+    edit: "navHomeBtn",
+    chat: "chatBtn",
+    skills: "navSkillsBtn",
+    accounts: "navAccountsBtn",
+    imagine: "navImagineBtn",
+    settings: "navSettingsBtn",
+  }[name];
+  document.querySelectorAll(".primaryNav [data-nav]").forEach((button) => {
+    const current = button.id === activeNav;
+    button.classList.toggle("current", current);
+    if (current) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   });
   // Keep header add/import only on home list.
   if ($("headerSubtitle")) {
     $("headerSubtitle").textContent =
-      name === "settings" ? "设置" : name === "accounts" ? "账号管理" : name === "edit" ? ( $("profileId")?.value ? "编辑供应商" : "添加供应商") : name === "chat" ? "对话" : name === "skills" ? "Skills" : "供应商";
+      name === "settings" ? "设置" : name === "accounts" ? "账号管理" : name === "edit" ? ( $("profileId")?.value ? "编辑供应商" : "添加供应商") : name === "chat" ? "对话" : name === "skills" ? "Skills" : name === "imagine" ? "生图" : "供应商";
   }
   if (name === "settings") {
     loadConfigEditor().catch((err) => toast(err.message, "error"));

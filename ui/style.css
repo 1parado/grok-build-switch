@@ -5373,9 +5373,14 @@ body.resizingChatPanels * {
     border-radius: 6px;
     box-shadow: 0 18px 50px rgba(0,0,0,.4);
     transform: translateX(calc(100% + 24px));
-    transition: transform 160ms ease;
+    visibility: hidden;
+    transition: transform 160ms ease, visibility 0s linear 160ms;
   }
-  .contextRail.open { transform: none; }
+  .contextRail.open {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
   .contextResizer { display: none; }
   .railToggle,
   .railClose { display: inline-grid; }
@@ -5396,9 +5401,14 @@ body.resizingChatPanels * {
     border-right: 1px solid var(--line);
     box-shadow: 18px 0 50px rgba(0,0,0,.4);
     transform: translateX(-102%);
-    transition: transform 160ms ease;
+    visibility: hidden;
+    transition: transform 160ms ease, visibility 0s linear 160ms;
   }
-  .sessionSidebar.open { transform: none; }
+  .sessionSidebar.open {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
   .mobileOnly { display: inline-grid; }
   .conversationTopbar { padding-inline: 10px; }
   .modelBadge { max-width: 120px; }

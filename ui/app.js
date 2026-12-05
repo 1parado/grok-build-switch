@@ -2410,6 +2410,7 @@ function handleAgentEvent(event) {
 }
 
 function clearAgentTranscript(showEmpty = true) {
+  closeChatFindBar({ focusComposer: false });
   const messages = $("chatMessages");
   if (!messages) return;
   messages.innerHTML = showEmpty ? chatEmptyMarkup() : "";
@@ -3153,38 +3154,42 @@ function openChatFindBar(prefill = "") {
   runChatFind();
 }
 
-function closeChatFindBar() {
-  const bar = $("chatFindBar");
-  if (!bar) return;
-  bar.hidden = true;
-  const input = $("chatFindInput");
-  if (input) input.value = "";
+function resetChatFindResults() {
   findMatches = [];
   findIndex = -1;
   $("chatFindCount").textContent = "0 / 0";
-  $("chatInput")?.focus();
+  $("chatFindPrev").disabled = true;
+  $("chatFindNext").disabled = true;
+}
+
+function closeChatFindBar({ focusComposer = true } = {}) {
+  const bar = $("chatFindBar");
+  if (!bar || bar.hidden) return;
+  bar.hidden = true;
+  $("chatFindInput").value = "";
+  resetChatFindResults();
+  if (focusComposer) $("chatInput")?.focus();
 }
 
 function runChatFind() {
-  const query = ($("chatFindInput")?.value || "").trim().toLowerCase();
-  const countEl = $("chatFindCount");
-  if (!query) {
-    findMatches = [];
-    findIndex = -1;
-    if (countEl) countEl.textContent = "0 / 0";
-    return;
-  }
-  const articles = [...$("chatMessages")?.querySelectorAll(".chatMessage[data-role='user'], .chatMessage[data-role='assistant']") || []];
-  findMatches = articles.filter((a) => (a._rawText || "").toLowerCase().includes(query));
-  findIndex = findMatches.length ? 0 : -1;
-  if (countEl) countEl.textContent = findMatches.length ? `${findIndex + 1} / ${findMatches.length}` : "0 / 0";
+  resetChatFindResults();
+  const query = $("chatFindInput").value.trim().toLowerCase();
+  if (!query) return;
+  const articles = $("chatMessages").querySelectorAll(".chatMessage[data-role='user'], .chatMessage[data-role='assistant']");
+  findMatches = Array.from(articles).filter((article) => (article._rawText || "").toLowerCase().includes(query));
+  if (!findMatches.length) return;
+  findIndex = 0;
+  $("chatFindCount").textContent = `1 / ${findMatches.length}`;
   $("chatFindPrev").disabled = findMatches.length < 2;
   $("chatFindNext").disabled = findMatches.length < 2;
-  if (findMatches.length) jumpToArticle(findMatches[findIndex]);
+  jumpToArticle(findMatches[0]);
 }
 
 function cycleChatFind(direction) {
-  if (!findMatches.length) { runChatFind(); return; }
+  if (!findMatches.length || !findMatches[findIndex]?.isConnected) {
+    runChatFind();
+    return;
+  }
   findIndex = (findIndex + direction + findMatches.length) % findMatches.length;
   $("chatFindCount").textContent = `${findIndex + 1} / ${findMatches.length}`;
   jumpToArticle(findMatches[findIndex]);
@@ -3236,6 +3241,7 @@ function bindChatExtras() {
   $("chatFindPrev")?.addEventListener("click", () => cycleChatFind(-1));
   $("chatFindInput")?.addEventListener("input", () => runChatFind());
   $("chatFindInput")?.addEventListener("keydown", (event) => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") { event.preventDefault(); closeChatFindBar(); }
     else if (event.key === "Enter") {
       event.preventDefault();

@@ -5611,8 +5611,12 @@ function applyLayoutUI() {
   state.layout = layout;
   localStorage.setItem("gs_layout", layout);
   if ($("profiles")) $("profiles").dataset.layout = layout;
-  if ($("layoutCardBtn")) $("layoutCardBtn").classList.toggle("active", layout === "card");
-  if ($("layoutListBtn")) $("layoutListBtn").classList.toggle("active", layout === "list");
+  for (const button of [$("layoutCardBtn"), $("layoutListBtn")]) {
+    if (!button) continue;
+    const active = button.dataset.layout === layout;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
 }
 
 function formatUpstream(value) {
@@ -5654,12 +5658,12 @@ function providerLinkHtml(baseUrl) {
 function renderProfiles() {
   applyLayoutUI();
   $("profiles").innerHTML = "";
-	const list = filteredProfiles();
-	const emptyAll = false;
-  if ($("searchEmpty")) {
-    $("searchEmpty").hidden = emptyAll || list.length > 0;
-  }
-  if (emptyAll) return;
+  const list = filteredProfiles();
+  const total = state.profiles.length + 1;
+  const searchActive = Boolean(state.search.trim());
+  $("profileCount").setAttribute("aria-live", "polite");
+  $("profileCount").textContent = searchActive ? `${list.length} / ${total}` : `${total} 个`;
+  $("searchEmpty").hidden = list.length > 0;
 
 	list.forEach((profile) => {
 		const el = document.createElement("article");

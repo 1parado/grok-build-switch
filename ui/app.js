@@ -3407,18 +3407,18 @@ function cmdkFiltered(query) {
 
 function openCmdk() {
   const overlay = $("cmdkOverlay");
-  if (!overlay) return;
-  overlay.hidden = false;
+  if (!overlay || overlay.open || document.querySelector("dialog[open]")) return;
   const input = $("cmdkInput");
   input.value = "";
   cmdkIdx = 0;
   renderCmdkList("");
-  setTimeout(() => input.focus(), 0);
+  overlay.showModal();
+  input.focus();
 }
 
 function closeCmdk() {
   const overlay = $("cmdkOverlay");
-  if (overlay) overlay.hidden = true;
+  if (overlay?.open) overlay.close();
 }
 
 function renderCmdkList(query) {
@@ -3427,6 +3427,7 @@ function renderCmdkList(query) {
   cmdkItems = cmdkFiltered(query);
   cmdkIdx = Math.min(cmdkIdx, Math.max(0, cmdkItems.length - 1));
   list.innerHTML = "";
+  $("cmdkInput").removeAttribute("aria-activedescendant");
   if (!cmdkItems.length) {
     list.innerHTML = `<div class="cmdkEmpty">没有匹配的命令或会话</div>`;
     return;
@@ -3434,6 +3435,7 @@ function renderCmdkList(query) {
   cmdkItems.forEach((item, i) => {
     const row = document.createElement("div");
     row.className = `cmdkItem${i === cmdkIdx ? " active" : ""}`;
+    row.id = `cmdk-option-${i}`;
     row.setAttribute("role", "option");
     row.innerHTML = `<span class="cmdkIcon"></span><span class="cmdkLabel"></span><span class="cmdkHint"></span>`;
     row.querySelector(".cmdkIcon").textContent = item.icon;
@@ -3443,24 +3445,32 @@ function renderCmdkList(query) {
     row.onmousemove = () => { if (cmdkIdx !== i) { cmdkIdx = i; markCmdkActive(); } };
     list.append(row);
   });
+  markCmdkActive(false);
 }
 
-function markCmdkActive() {
+function markCmdkActive(scroll = true) {
   $("cmdkList")?.querySelectorAll(".cmdkItem").forEach((el, i) => {
     el.classList.toggle("active", i === cmdkIdx);
-    if (i === cmdkIdx) el.scrollIntoView({ block: "nearest" });
+    el.setAttribute("aria-selected", String(i === cmdkIdx));
+    if (i !== cmdkIdx) return;
+    $("cmdkInput").setAttribute("aria-activedescendant", el.id);
+    if (scroll) el.scrollIntoView({ block: "nearest" });
   });
 }
 
 document.addEventListener("keydown", (event) => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+  if (event.isComposing || event.keyCode === 229) return;
+  const overlay = $("cmdkOverlay");
+  if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k") {
+    if (!overlay.open && document.querySelector("dialog[open]")) return;
     event.preventDefault();
-    const overlay = $("cmdkOverlay");
-    if (overlay && !overlay.hidden) closeCmdk(); else openCmdk();
+    if (!event.repeat) {
+      if (overlay.open) closeCmdk();
+      else openCmdk();
+    }
     return;
   }
-  const overlay = $("cmdkOverlay");
-  if (!overlay || overlay.hidden) return;
+  if (!overlay?.open) return;
   if (event.key === "Escape") {
     event.preventDefault();
     closeCmdk();
@@ -3470,12 +3480,13 @@ document.addEventListener("keydown", (event) => {
   } else if (event.key === "ArrowUp") {
     event.preventDefault();
     if (cmdkItems.length) { cmdkIdx = cmdkIdx <= 0 ? cmdkItems.length - 1 : cmdkIdx - 1; markCmdkActive(); }
-  } else if (event.key === "Enter") {
+  } else if (event.key === "Enter" && event.target === $("cmdkInput")) {
     event.preventDefault();
     const item = cmdkItems[cmdkIdx];
     if (item) { closeCmdk(); item.run(); }
   }
-});
+}, { capture: true });
+$("cmdkCloseBtn")?.addEventListener("click", closeCmdk);
 $("cmdkInput")?.addEventListener("input", (e) => { cmdkIdx = 0; renderCmdkList(e.target.value); });
 $("cmdkOverlay")?.addEventListener("click", (e) => { if (e.target.id === "cmdkOverlay") closeCmdk(); });
 $("openCmdkBtn")?.addEventListener("click", openCmdk);

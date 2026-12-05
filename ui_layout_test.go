@@ -404,3 +404,27 @@ func htmlElementHasClass(node *html.Node, className string) bool {
 	}
 	return false
 }
+
+func TestCommandPaletteStartsClosedWithAnExplicitExit(t *testing.T) {
+	data, err := assets.ReadFile("ui/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	document, err := html.Parse(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dialog := htmlElementByID(document, "cmdkOverlay")
+	if dialog == nil || dialog.Data != "dialog" {
+		t.Fatal("command palette must use a modal dialog")
+	}
+	for _, attr := range dialog.Attr {
+		if attr.Key == "open" {
+			t.Fatal("command palette must start closed")
+		}
+	}
+	button := htmlElementByID(dialog, "cmdkCloseBtn")
+	if button == nil || button.Data != "button" {
+		t.Fatal("command palette must have a close button")
+	}
+}

@@ -535,7 +535,7 @@ function appDialogFinish(result) {
 }
 
 function appDialogKeyDown(event) {
-  if (event.key !== "Enter" || event.target?.id !== "appDialogInput") return;
+  if (event.isComposing || event.keyCode === 229 || event.key !== "Enter" || event.target?.id !== "appDialogInput") return;
   event.preventDefault();
   const { input } = appDialogElements();
   appDialogFinish(appDialogState.mode === "prompt" ? (input?.value.trim() || "") : true);
@@ -545,7 +545,7 @@ function openAppDialog({ title, message = "", value = null, okLabel = "确定", 
   const { dialog, title: titleEl, message: msgEl, input, ok, cancel } = appDialogElements();
   if (!dialog || appDialogState.resolve) {
     // 已有弹窗在等待或元素缺失：退回原生，保证调用方语义不变。
-    return null;
+    return undefined;
   }
   appDialogState.mode = value === null ? "confirm" : "prompt";
   titleEl.textContent = title;
@@ -570,12 +570,12 @@ function openAppDialog({ title, message = "", value = null, okLabel = "确定", 
 
 async function appConfirm(title, message = "", { danger = false, okLabel = "确定", cancelLabel = "取消" } = {}) {
   const result = await openAppDialog({ title, message, okLabel, cancelLabel, danger });
-  return result === null ? window.confirm(message ? `${title}\n\n${message}` : title) : result === true;
+  return result === undefined ? window.confirm(message ? `${title}\n\n${message}` : title) : result === true;
 }
 
 async function appPrompt(title, value = "", message = "") {
   const result = await openAppDialog({ title, message, value: value ?? "", okLabel: "确定" });
-  if (result === null) return window.prompt(title, value);
+  if (result === undefined) return window.prompt(title, value);
   return typeof result === "string" ? result : null;
 }
 

@@ -296,6 +296,7 @@
     "点击预览": "Click to preview",
     "复制代码": "Copy code",
     "已复制": "Copied",
+    "拖动排序，或按 Alt + ↑/↓ 移动": "Drag to reorder or press Alt + ↑/↓",
     "复制失败": "Copy failed",
     "重新发送": "Resend",
     "删除消息": "Delete message",

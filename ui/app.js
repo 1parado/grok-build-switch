@@ -5716,7 +5716,7 @@ function renderProfiles() {
 			: `${escapeHtml(profile.default_model || "未设默认模型")} · ${formatUpstream(profile.upstream_format)} · ${profile.models?.length || 0} 模型`;
 		el.innerHTML = `
 			<div class="providerTop">
-				<button type="button" class="dragHandle" draggable="true" data-action="drag" title="拖动排序" aria-label="拖动 ${escapeHtml(profile.name)} 排序">${ICON_DRAG}</button>
+				<button type="button" class="dragHandle" draggable="true" data-action="drag" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" title="拖动排序，或按 Alt + ↑/↓ 移动" aria-label="拖动 ${escapeHtml(profile.name)} 排序">${ICON_DRAG}</button>
 				<div class="providerInfo">
 					<h3 class="providerName">${escapeHtml(profile.name)}</h3>
 					<p class="providerUrl">${official ? "grok.com / auth.json" : providerLinkHtml(profile.base_url)}</p>
@@ -5787,6 +5787,17 @@ async function toggleProviderPin(key) {
 
 function bindProviderDrag(card, key) {
 	const handle = card.querySelector('[data-action="drag"]');
+	handle.addEventListener("keydown", (event) => {
+		if (!event.altKey || event.ctrlKey || event.metaKey) return;
+		const direction = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+		if (!direction) return;
+		event.preventDefault();
+		const siblings = filteredProfiles().filter((profile) => profile.pinned === (card.dataset.pinned === "1"));
+		const at = siblings.findIndex((profile) => profile.key === key);
+		if (at < 0) return;
+		const target = siblings[at + direction];
+		if (target) reorderProviderCards(key, target.key, true);
+	});
 	handle.addEventListener("dragstart", (event) => {
 		state.draggedProviderKey = key;
 		card.classList.add("dragging");
@@ -5812,18 +5823,21 @@ function bindProviderDrag(card, key) {
 	});
 }
 
-async function reorderProviderCards(sourceKey, targetKey) {
+async function reorderProviderCards(sourceKey, targetKey, restoreFocus = false) {
 	if (!sourceKey || sourceKey === targetKey) return;
 	await run(async () => {
 		const cards = providerCards();
 		const order = cards.map((card) => card.key);
 		const sourceIndex = order.indexOf(sourceKey);
 		const targetIndex = order.indexOf(targetKey);
-		if (sourceIndex < 0 || targetIndex < 0) return false;
+		if (sourceIndex < 0 || targetIndex < 0 || cards[sourceIndex].pinned !== cards[targetIndex].pinned) return false;
 		order.splice(sourceIndex, 1);
 		order.splice(targetIndex, 0, sourceKey);
 		await saveProviderLayout(order, state.settings?.pinned_provider_ids || []);
 		renderProfiles();
+		if (restoreFocus) {
+			document.querySelector(`[data-provider-key="${CSS.escape(sourceKey)}"] [data-action="drag"]`)?.focus();
+		}
   populateComposerModelSelect();
 	}, { success: "卡片顺序已保存" });
 }

@@ -27,7 +27,6 @@
   <div class="shell">
     <header class="appHeader">
       <div class="headerLeft">
-        <button type="button" id="navHomeBtn" class="ghostBtn" hidden>← 返回</button>
         <div class="brand">
           <img src="/icon.svg" alt="" class="brandIcon">
           <div>
@@ -36,14 +35,15 @@
           </div>
         </div>
       </div>
-      <div class="headerRight">
-        <button type="button" id="chatBtn" class="btn" data-home-only>聊天</button>
-        <button type="button" id="addBtn" class="btn primary" data-home-only>添加供应商</button>
-        <button type="button" id="importHeaderBtn" class="btn" data-home-only>导入配置</button>
+      <nav class="primaryNav" aria-label="主导航">
+        <button type="button" id="navHomeBtn" class="btn current" aria-current="page" data-nav>登录方式</button>
+        <button type="button" id="chatBtn" class="btn" data-nav>聊天</button>
         <button type="button" id="navSkillsBtn" class="btn" data-nav>Skills</button>
         <button type="button" id="navAccountsBtn" class="btn" data-nav title="账号管理">账号</button>
         <button type="button" id="navImagineBtn" class="btn" data-nav title="生图">生图</button>
         <button type="button" id="navSettingsBtn" class="btn" data-nav title="设置">设置</button>
+      </nav>
+      <div class="headerRight">
         <div class="langSwitch" id="langSwitch">
           <button type="button" id="langToggleBtn" class="langToggleBtn" title="界面语言" aria-label="界面语言"
             aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu">
@@ -121,10 +121,15 @@
           <h1 class="pageTitle">登录方式</h1>
           <p class="pageDesc">在官方账号与 API 供应商之间切换，拖动调整顺序</p>
         </div>
-        <span id="profileCount" class="muted count">0 个</span>
+        <div class="homeActions">
+            <button type="button" id="addBtn" class="btn primary">添加供应商</button>
+            <button type="button" id="importHeaderBtn" class="btn">导入配置</button>
+        </div>
+
       </div>
 
       <div class="listControls" id="listControls">
+        <span id="profileCount" class="muted count">0 个</span>
         <input id="providerSearch" class="search providerSearch" type="search" placeholder="搜索登录方式…" autocomplete="off">
         <div class="layoutToggle" role="group" aria-label="布局">
           <button type="button" id="layoutCardBtn" class="btn sm layoutBtn active" data-layout="card" title="卡片">卡片</button>

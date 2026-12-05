@@ -85,6 +85,7 @@
     "0 个账号": "0 accounts",
     "← 返回": "← Back",
     "登录方式": "Sign-in methods",
+    "主导航": "Main navigation",
     "聊天": "Chat",
     "添加供应商": "Add provider",
     "导入配置": "Import config",

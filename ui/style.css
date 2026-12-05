@@ -6572,10 +6572,15 @@ body.resizingChatPanels * {
 }
 
 @media (max-width: 560px) {
+  .conversationPane {
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  }
+
   .conversationTopbar {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 6px;
+    height: auto;
     padding-block: 8px;
   }
 

@@ -1274,13 +1274,16 @@
   </dialog>
 
   <!-- ⌘K 命令面板：命令 + 会话跳转 -->
-  <div id="cmdkOverlay" class="cmdkOverlay" hidden>
-    <div class="cmdkPanel" role="dialog" aria-modal="true" aria-label="命令面板">
-      <input id="cmdkInput" class="cmdkInput" placeholder="输入命令或会话名…" autocomplete="off" spellcheck="false">
+  <dialog id="cmdkOverlay" class="cmdkOverlay" aria-label="命令面板">
+    <div class="cmdkPanel">
+      <div class="cmdkHeader">
+        <input id="cmdkInput" class="cmdkInput" role="combobox" aria-label="输入命令或会话名…" aria-controls="cmdkList" aria-expanded="true" placeholder="输入命令或会话名…" autocomplete="off" spellcheck="false" autofocus>
+        <button type="button" id="cmdkCloseBtn" class="btn sm ghost" aria-label="关闭" title="关闭">×</button>
+      </div>
       <div id="cmdkList" class="cmdkList" role="listbox"></div>
       <div class="cmdkFoot"><span>↑↓ 选择</span><span>Enter 执行</span><span>Esc 关闭</span></div>
     </div>
-  </div>
+  </dialog>
 
   <!-- 统一确认/输入对话框：替代 window.confirm / window.prompt（API 见 app.js appConfirm/appPrompt） -->
   <dialog id="appDialog" class="appDialog" aria-labelledby="appDialogTitle">

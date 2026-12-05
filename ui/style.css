@@ -6402,12 +6402,28 @@ body.resizingChatPanels * {
 
 /* ---- ⌘K 命令面板 ---- */
 .cmdkOverlay {
-  position: fixed; inset: 0; z-index: 600;
-  background: rgba(10, 10, 14, .38);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-  display: flex; align-items: flex-start; justify-content: center;
-  padding: max(10vh, 48px) 16px 16px;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: clamp(12px, 9dvh, 80px) 16px 16px;
 }
+.cmdkOverlay[open] { display: flex; align-items: flex-start; justify-content: center; }
+.cmdkOverlay::backdrop { background: rgb(10 10 14 / 55%); }
+.cmdkHeader {
+  display: flex;
+  align-items: center;
+  padding-right: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.cmdkHeader .cmdkInput { min-width: 0; border-bottom: 0; }
+.cmdkHeader .cmdkInput:focus-visible { box-shadow: inset 0 -2px var(--primary); }
 .cmdkPanel {
   width: min(560px, 100%);
   background: var(--surface);

@@ -993,26 +993,31 @@ function renderDrift() {
   banner.style.display = drifted ? "" : "none";
 }
 
-async function loadConfigEditor() {
+let configEditorDirty = false;
+let configEditorEdit = 0;
+let configEditorRead = 0;
+
+async function loadConfigEditor({ discardDraft = false } = {}) {
+  if (configEditorDirty && !discardDraft) return;
+  const read = ++configEditorRead;
+  const edit = configEditorEdit;
   const data = await api("/api/config");
-  if ($("configPathLabel")) {
-    $("configPathLabel").textContent = data.path || "";
-  }
-  if ($("configEditor")) {
-    $("configEditor").value = data.content ?? "";
-  }
-  if ($("configEditorStatus")) {
-    $("configEditorStatus").textContent = data.exists === false ? "文件尚不存在，保存后将创建。" : "已加载";
-  }
+  if (read !== configEditorRead || edit !== configEditorEdit) return;
+  $("configPathLabel").textContent = data.path || "";
+  $("configEditor").value = data.content ?? "";
+  configEditorDirty = false;
+  $("configEditorStatus").textContent = data.exists === false ? "文件尚不存在，保存后将创建。" : "已加载";
 }
 
 async function saveConfigEditor(button) {
   await run(async () => {
-    const content = $("configEditor")?.value ?? "";
+    const content = $("configEditor").value;
+    const edit = configEditorEdit;
     await api("/api/config", {
       method: "PUT",
       body: JSON.stringify({ content }),
     });
+    if (configEditorEdit === edit) configEditorDirty = false;
     await refreshAll();
     await loadConfigEditor();
   }, { button, busyLabel: "保存中…", success: "config.toml 已保存（已自动备份）" });
@@ -7492,8 +7497,14 @@ if ($("refreshSkillsBtn")) {
   }, { button: $("refreshSkillsBtn"), busyLabel: "刷新中…", success: "已刷新 Skills" });
 }
 $("reloadConfigBtn").onclick = () => run(async () => {
-  await loadConfigEditor();
+  if (configEditorDirty && !(await appConfirm("重新加载配置", "放弃未保存的修改？"))) return false;
+  await loadConfigEditor({ discardDraft: true });
 }, { button: $("reloadConfigBtn"), busyLabel: "加载中…", success: "已重新加载" });
+$("configEditor").addEventListener("input", () => {
+  configEditorDirty = true;
+  configEditorEdit += 1;
+  $("configEditorStatus").textContent = "有未保存的修改";
+});
 $("saveConfigBtn").onclick = () => saveConfigEditor($("saveConfigBtn"));
 if ($("refreshPreviewBtn")) {
   $("refreshPreviewBtn").onclick = () => run(async () => {

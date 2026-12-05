@@ -32,6 +32,7 @@
     "未找到局域网地址": "No LAN address found",
     "无匹配文件": "No matching files",
     "无匹配项": "No matches",
+    "搜索供应商、域名或模型…": "Search providers, domains, or models…",
         "Cloudflare 通行证（cf_clearance，过期较快；点「采集通行证」自动获取）": "Cloudflare clearance (cf_clearance, expires quickly; click Harvest to fetch)",
     "采集通行证": "Harvest clearance",
     "也可从本机浏览器复制 grok.com 的 cf_clearance": "Or paste the cf_clearance cookie of grok.com from your browser",

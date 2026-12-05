@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -58,14 +59,26 @@ type Checker struct {
 	lastInfo    Info
 }
 
-func New(currentVersion, executableName string) *Checker {
-	assetName := filepath.Base(executableName)
-	if assetName == "" || !strings.HasSuffix(strings.ToLower(assetName), ".exe") {
-		assetName = "grok_switch.exe"
+func assetNameForPlatform(executableName, platform, arch string) string {
+	switch platform {
+	case "windows":
+		name := filepath.Base(executableName)
+		if strings.HasSuffix(strings.ToLower(name), ".exe") {
+			return name
+		}
+		return "grok_switch.exe"
+	case "darwin", "linux":
+		if arch == "amd64" || arch == "arm64" {
+			return fmt.Sprintf("grok_switch_%s_%s.tar.gz", platform, arch)
+		}
 	}
+	return ""
+}
+
+func New(currentVersion, executableName string) *Checker {
 	return &Checker{
 		CurrentVersion: strings.TrimSpace(currentVersion),
-		AssetName:      assetName,
+		AssetName:      assetNameForPlatform(executableName, runtime.GOOS, runtime.GOARCH),
 		Endpoint:       LatestReleaseAPI,
 		Client:         &http.Client{Timeout: 8 * time.Second},
 	}
@@ -129,7 +142,11 @@ func (c *Checker) Check(ctx context.Context) (Info, error) {
 		}
 	}
 	if info.DownloadURL == "" {
-		info.DownloadURL = "https://github.com/" + Repository + "/releases/latest/download/" + c.AssetName
+		info.DownloadName = ""
+		info.DownloadURL = release.HTMLURL
+		if info.DownloadURL == "" {
+			info.DownloadURL = "https://github.com/" + Repository + "/releases/latest"
+		}
 	}
 	c.mu.Lock()
 	c.lastChecked = time.Now()

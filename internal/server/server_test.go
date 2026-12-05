@@ -36,6 +36,7 @@ func TestUpdateEndpointCanSkipCurrentRelease(t *testing.T) {
 	}))
 	defer releaseServer.Close()
 	checker := updatecheck.New("v0.7.0", "grok_switch.exe")
+	checker.AssetName = "grok_switch.exe"
 	checker.Endpoint = releaseServer.URL
 	state := updatecheck.NewPreferenceStore(filepath.Join(t.TempDir(), "update_state.json"))
 	server := &Server{UpdateChecker: checker, UpdateState: state}

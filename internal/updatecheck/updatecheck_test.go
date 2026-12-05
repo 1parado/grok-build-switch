@@ -38,6 +38,7 @@ func TestCheckSelectsMatchingAsset(t *testing.T) {
 	}))
 	defer server.Close()
 	checker := New("v0.7.0", "grok_switch_gui.exe")
+	checker.AssetName = "grok_switch_gui.exe"
 	checker.Endpoint = server.URL
 	info, err := checker.Check(context.Background())
 	if err != nil {
@@ -45,5 +46,20 @@ func TestCheckSelectsMatchingAsset(t *testing.T) {
 	}
 	if !info.UpdateAvailable || info.DownloadURL != "https://example.test/gui.exe" {
 		t.Fatalf("unexpected update info: %#v", info)
+	}
+}
+
+func TestReleaseAssetsFollowDesktopPlatform(t *testing.T) {
+	for _, test := range []struct{ os, arch, want string }{
+		{"windows", "amd64", "grok_switch_gui.exe"},
+		{"darwin", "arm64", "grok_switch_darwin_arm64.tar.gz"},
+		{"darwin", "amd64", "grok_switch_darwin_amd64.tar.gz"},
+		{"linux", "arm64", "grok_switch_linux_arm64.tar.gz"},
+		{"linux", "amd64", "grok_switch_linux_amd64.tar.gz"},
+		{"linux", "386", ""},
+	} {
+		if got := assetNameForPlatform("grok_switch_gui.exe", test.os, test.arch); got != test.want {
+			t.Errorf("%s/%s: got %q, want %q", test.os, test.arch, got, test.want)
+		}
 	}
 }
